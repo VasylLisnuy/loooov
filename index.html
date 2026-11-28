@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Для тебя 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Фон с плавающими сердечками -->
+  <div id="hearts"></div>
+
+  <!-- Экран "нажми, чтобы открыть" (нужен, потому что браузеры блокируют автозапуск звука) -->
+  <div id="intro">
+    <div class="envelope">💌</div>
+    <h1>У меня есть кое-что для тебя</h1>
+    <p>нажми куда угодно</p>
+  </div>
+
+  <!-- Основной экран -->
+  <main id="stage" class="hidden">
+    <div class="big-heart">❤</div>
+    <div id="lyrics">
+      <div id="cat" title="мяу"></div>
+      <p id="prev-line" class="line prev"></p>
+      <p id="current-line" class="line current"></p>
+      <p id="next-line" class="line next"></p>
+    </div>
+    <div class="progress" title="Перемотать"><div id="progress-bar"></div></div>
+    <button id="toggle" aria-label="Пауза">❚❚</button>
+    <div id="score" class="hidden">💗 <span id="score-num">0</span></div>
+    <p id="hint">лови сердечки и жми на большое ❤</p>
+  </main>
+
+  <div id="toast"></div>
+
+  <!-- ТВОЙ ТРЕК: положи файл рядом и назови song.mp3 (или поменяй имя тут) -->
+  <audio id="song" src="song.mp3" preload="auto"></audio>
+
+  <!-- Панели режима разметки (видны только по адресу index.html?mark) -->
+  <div id="mark-setup" class="mark-panel hidden">
+    <h2>Разметка текста</h2>
+    <p>Вставь текст песни — каждая строчка с новой строки. Потом нажми «Начать», включится песня, и жми <b>пробел</b> (или тапай по экрану) ровно когда начинается каждая строка.</p>
+    <textarea id="mark-text" placeholder="Первая строка&#10;Вторая строка&#10;..."></textarea>
+    <button id="mark-start">Начать ▶</button>
+  </div>
+  <div id="mark-info" class="mark-panel hidden"></div>
+  <div id="mark-result" class="mark-panel hidden">
+    <h2>Готово 💗</h2>
+    <p>Скачай файл и положи его в папку сайта вместо старого <b>lyrics.js</b> (или скопируй текст и вставь в lyrics.js целиком).</p>
+    <textarea id="mark-code" readonly></textarea>
+    <div class="mark-buttons">
+      <button id="mark-download">Скачать lyrics.js</button>
+      <button id="mark-copy">Скопировать</button>
+    </div>
+  </div>
+
+  <script src="lyrics.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

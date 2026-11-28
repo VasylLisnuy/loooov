@@ -1,0 +1,419 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #2b0710, #800020, #4a0e1f, #a3243b, #5c0a1e, #2b0710);
+  background-size: 400% 400%;
+  animation: bgShift 15s ease infinite;
+  cursor: pointer;
+}
+
+@keyframes bgShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ---------- Сердечки ---------- */
+#hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.heart {
+  position: absolute;
+  bottom: -60px;
+  user-select: none;
+  animation: floatUp linear forwards;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(0) translateX(0) rotate(0deg) scale(0.6); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translateY(-55vh) translateX(var(--drift)) rotate(20deg) scale(1); }
+  100% { transform: translateY(-115vh) translateX(calc(var(--drift) * -1)) rotate(-20deg) scale(0.8); opacity: 0; }
+}
+
+/* Взрыв сердечек при клике */
+.burst {
+  position: fixed;
+  pointer-events: none;
+  z-index: 5;
+  animation: burst 1s ease-out forwards;
+}
+
+@keyframes burst {
+  0%   { transform: translate(0, 0) scale(0.3); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; }
+}
+
+/* ---------- Интро ---------- */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 20px;
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+#intro.gone {
+  opacity: 0;
+  transform: scale(1.2);
+  pointer-events: none;
+}
+
+.envelope {
+  font-size: 90px;
+  animation: wiggle 1.6s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-8deg) scale(1); }
+  50%      { transform: rotate(8deg) scale(1.1); }
+}
+
+#intro h1 {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(32px, 6vw, 56px);
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+#intro p {
+  opacity: 0.8;
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- Основной экран ---------- */
+#stage {
+  position: relative;
+  z-index: 3;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: opacity 1.5s ease;
+}
+
+#stage.hidden { opacity: 0; }
+
+.big-heart {
+  font-size: 110px;
+  color: #c9184a;
+  text-shadow: 0 0 30px #c9184a, 0 0 60px #800020;
+  animation: heartbeat 1.2s ease-in-out infinite;
+  margin-bottom: 30px;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15%      { transform: scale(1.18); }
+  30%      { transform: scale(1); }
+  45%      { transform: scale(1.12); }
+}
+
+/* ---------- Текст песни ---------- */
+#lyrics {
+  text-align: center;
+  max-width: 800px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.line {
+  font-family: 'Caveat', cursive;
+  transition: all 0.6s ease;
+}
+
+.line.prev, .line.next {
+  font-size: clamp(18px, 3vw, 26px);
+  opacity: 0.35;
+  filter: blur(1px);
+}
+
+.line.current {
+  font-size: clamp(30px, 6vw, 54px);
+  font-weight: 700;
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 35px #a3243b;
+}
+
+.line.current.pop {
+  animation: popIn 0.7s ease;
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.9); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* ---------- Прогресс и кнопка ---------- */
+.progress {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(400px, 80vw);
+  height: 5px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #fff;
+  box-shadow: 0 0 10px #fff;
+  border-radius: 10px;
+  transition: width 0.25s linear;
+}
+
+#toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+#toggle:hover { background: rgba(255, 255, 255, 0.35); }
+
+/* ---------- Интерактив ---------- */
+
+/* Сцена пропускает клики насквозь, чтобы можно было ловить сердечки */
+#stage { pointer-events: none; }
+#stage .big-heart, #stage .progress, #stage #toggle { pointer-events: auto; }
+
+.heart { pointer-events: auto; cursor: pointer; }
+
+.big-heart {
+  cursor: pointer;
+  user-select: none;
+  transition: font-size 0.25s ease, filter 0.25s ease;
+}
+.big-heart:hover { filter: brightness(1.25); }
+
+/* Перемотка: увеличенная зона клика вокруг полоски */
+.progress {
+  cursor: pointer;
+  background-clip: content-box;
+  padding: 10px 0;
+  height: 25px;
+  bottom: 20px;
+}
+.progress:hover #progress-bar { box-shadow: 0 0 16px #fff, 0 0 30px #c9184a; }
+
+/* След за курсором */
+.spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  animation: sparkFade 0.9s ease-out forwards;
+}
+@keyframes sparkFade {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% + 30px)) scale(0.2); }
+}
+
+/* Комплименты из большого сердца */
+.compliment {
+  position: fixed;
+  z-index: 7;
+  pointer-events: none;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 0 12px #c9184a, 0 0 24px #800020;
+  transform: translate(-50%, 0);
+  animation: riseUp 2.4s ease-out forwards;
+}
+@keyframes riseUp {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+  15%  { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -140px) scale(1.05); }
+}
+
+/* Счётчик пойманных сердечек */
+#score {
+  position: fixed;
+  top: 24px;
+  left: 20px;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.5s, transform 0.2s;
+}
+#score.hidden { opacity: 0; }
+#score.bump { transform: scale(1.25); }
+
+#hint {
+  position: fixed;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  opacity: 0.55;
+  white-space: nowrap;
+  transition: opacity 1s;
+}
+#hint.gone { opacity: 0; }
+
+/* Сообщение за достижения */
+#toast {
+  position: fixed;
+  top: 14%;
+  left: 50%;
+  z-index: 8;
+  transform: translate(-50%, -20px);
+  padding: 12px 26px;
+  border-radius: 30px;
+  background: rgba(43, 7, 16, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  font-family: 'Caveat', cursive;
+  font-size: clamp(22px, 4vw, 32px);
+  text-align: center;
+  max-width: calc(100vw - 32px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Режим разметки (?mark) ---------- */
+.mark-panel {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(43, 7, 16, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mark-panel.hidden { display: none; }
+.mark-panel h2 { font-family: 'Caveat', cursive; font-size: 34px; }
+.mark-panel p { font-size: 15px; opacity: 0.85; line-height: 1.4; }
+.mark-panel textarea {
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font: 14px/1.5 'Nunito', sans-serif;
+}
+.mark-panel button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #c9184a;
+  color: #fff;
+  font: 700 16px 'Nunito', sans-serif;
+  cursor: pointer;
+}
+.mark-panel button:hover { background: #a3243b; }
+.mark-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.mark-buttons button { flex: 1; }
+
+#mark-info {
+  top: auto;
+  bottom: 70px;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  font-size: 14px;
+  text-align: center;
+  width: auto;
+  max-width: calc(100vw - 32px);
+}
+
+/* ---------- Пиксельный котик за текстом ---------- */
+#lyrics { position: relative; isolation: isolate; }
+
+#cat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(170px, 38vw, 290px);
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  opacity: 0.55;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 0 18px rgba(201, 24, 74, 0.6));
+  transition: opacity 0.4s;
+}
+#cat:hover { opacity: 0.8; }
+#cat svg { display: block; width: 100%; height: auto; animation: catBob 2.4s ease-in-out infinite; }
+#cat.jump svg { animation: catJump 0.6s ease; }
+
+@keyframes catBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4%); }
+}
+@keyframes catJump {
+  0%   { transform: translateY(0) scale(1, 1); }
+  20%  { transform: translateY(4%) scale(1.08, 0.9); }
+  50%  { transform: translateY(-22%) scale(0.95, 1.06); }
+  80%  { transform: translateY(2%) scale(1.05, 0.95); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+#cat .tail {
+  transform-box: view-box;
+  transform-origin: 4px 9px;
+  animation: tailWag 1.6s ease-in-out infinite;
+}
+@keyframes tailWag {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(8deg); }
+}
+
+#cat .eyes-closed { display: none; }
+#cat.blink .eyes-open { display: none; }
+#cat.blink .eyes-closed { display: inline; }
